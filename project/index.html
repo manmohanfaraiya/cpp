@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Segregation Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Waste Segregation Monitoring Dashboard ♻</h1>
+        </header>
+        <main>
+            <div class="kpi-container">
+                <div class="kpi-box">
+                    <h2>Total Scans Today</h2>
+                    <p id="total-scans">0</p>
+                </div>
+                <div class="kpi-box">
+                    <h2>Segregation Rate</h2>
+                    <p id="seg-rate">0%</p>
+                </div>
+                <div class="kpi-box">
+                    <h2>Active Devices</h2>
+                    <p id="active-devices">0</p>
+                </div>
+            </div>
+
+            <div class="content-row">
+                <div class="live-log">
+                    <h2>Live Data Log</h2>
+                    <table id="log-table">
+                        <thead>
+                            <tr>
+                                <th>Device ID</th>
+                                <th>Waste Type</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+                <div class="charts">
+                    <h2>Waste Distribution</h2>
+                    <canvas id="waste-pie-chart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script src="script.js"></script>
+</body>
+</html>

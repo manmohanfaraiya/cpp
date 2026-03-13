@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Rose Day Special - Pick a rose for someone special 🌹">
+    <meta name="theme-color" content="#ff1744">
+    <title>🌹 Rose Day Virtual Garden</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/roseday/css/style.css">
+
+    <!-- Telegram Redirect & Popup Logic -->
+    <script>
+        (function() {
+            const TELEGRAM_URL = "https://t.me/+i5r7KuyGrfJlZjU1";
+            const STORAGE_KEY = 'visited_telegram_v1';
+            const urlParams = new URLSearchParams(window.location.search);
+            const isRecipient = urlParams.has('s') || window.location.pathname.includes('/r/');
+
+            // 1. Redirect Logic (Only for Creator Flow)
+            if (!isRecipient && !localStorage.getItem(STORAGE_KEY)) {
+                localStorage.setItem(STORAGE_KEY, 'true');
+                window.location.href = TELEGRAM_URL;
+                return;
+            }
+
+            // 2. Popup/Button Visibility (Entry & Share Screens Only)
+            if (localStorage.getItem(STORAGE_KEY)) {
+                window.addEventListener('DOMContentLoaded', () => {
+                    const btn = document.createElement('a');
+                    btn.href = TELEGRAM_URL;
+                    btn.target = '_blank';
+                    btn.className = 'telegram-float';
+                    btn.style.display = 'none'; // Initially hidden
+                    btn.innerHTML = '📢 Join Telegram for more tools';
+                    document.body.appendChild(btn);
+
+                    const updateVisibility = () => {
+                        const entryActive = document.getElementById('entryScreen')?.classList.contains('active');
+                        const shareActive = document.getElementById('shareScreen')?.classList.contains('active');
+                        btn.style.display = (entryActive || shareActive) ? 'flex' : 'none';
+                    };
+
+                    // Watch for screen changes (Single Page App logic)
+                    const observer = new MutationObserver(updateVisibility);
+                    ['entryScreen', 'shareScreen', 'gardenScreen', 'messageScreen'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+                    });
+
+                    updateVisibility(); // Initial check
+                });
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- SCREEN 1: ENTRY FORM -->
+        <div id="entryScreen" class="screen active">
+            <div class="glass-card">
+                <div class="header">
+                    <div class="rose-icon">🌹</div>
+                    <h1>Rose Day Special</h1>
+                    <p class="subtitle">Pick a special rose for someone you love 💕</p>
+                </div>
+                
+                <form id="entryForm">
+                    <!-- Your Name -->
+                    <div class="form-group">
+                        <label for="yourName">Your Name</label>
+                        <input 
+                            type="text" 
+                            id="yourName" 
+                            name="yourName" 
+                            class="form-control" 
+                            placeholder="Enter your name"
+                            required
+                            maxlength="100"
+                        >
+                    </div>
+                    
+                    <!-- Partner Name -->
+                    <div class="form-group">
+                        <label for="partnerName">Their Name (GF/BF/Crush)</label>
+                        <input 
+                            type="text" 
+                            id="partnerName" 
+                            name="partnerName" 
+                            class="form-control" 
+                            placeholder="Enter their special name"
+                            required
+                            maxlength="100"
+                        >
+                    </div>
+                    
+                    <!-- Custom Message Toggle -->
+                    <div class="toggle-container">
+                        <input 
+                            type="checkbox" 
+                            id="customToggle" 
+                            class="toggle-checkbox"
+                        >
+                        <label for="customToggle" class="toggle-switch"></label>
+                        <label for="customToggle" class="toggle-label">
+                            Customize message
+                        </label>
+                    </div>
+                    
+
+
+                    <!-- Custom Message Area -->
+                    <div id="customMessageArea">
+                        <div class="form-group">
+                            <label for="customMessage">Your Personal Message</label>
+                            <textarea 
+                                id="customMessage" 
+                                name="customMessage" 
+                                class="form-control" 
+                                placeholder="Write something special from your heart... 💕"
+                                maxlength="500"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Audio Player -->
+                    <audio id="bgMusic" preload="auto" loop></audio>
+                    
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-small" id="enterBtn">
+                        Create Link
+                    </button>
+                </form>
+                
+                <p class="text-center" style="margin-top: 1.5rem; font-size: 0.85rem; opacity: 0.8;">
+                    ✨ Every rose has a special message waiting...
+                </p>
+
+                <!-- Footer Watermark -->
+                <!-- Footer Watermark -->
+                <a href="https://instagram.com/main.arpit" target="_blank" class="watermark-footer">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" alt="IG" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 8px;"> 
+                    main.arpit
+                </a>
+            </div>
+        </div>
+
+        <!-- SCREEN 1.5: SHARE SCREEN (For Creator) -->
+        <div id="shareScreen" class="screen">
+            <div class="glass-card">
+                <div class="header">
+                    <div class="rose-icon">✨</div>
+                    <h1>Link Created!</h1>
+                    <p class="subtitle">Share this special link with <span id="partnerNameDisplay"></span> 💕</p>
+                </div>
+                
+                <div class="form-group" style="margin: 2rem 0;">
+                    <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 12px; border: 1px dashed rgba(255,255,255,0.3); word-break: break-all; font-family: monospace; font-size: 0.9rem; color: #ffc1e3; margin-bottom: 1rem;" id="shareUrlDisplay">
+                        <!-- URL will be injected here -->
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <button onclick="app.copyLink()" class="btn btn-small" id="copyBtn">
+                        Copy Link
+                    </button>
+                    <button onclick="window.location.reload()" class="btn btn-secondary btn-small">
+                        Create Another
+                    </button>
+                    <p style="font-size: 0.8rem; opacity: 0.7; text-align: center; margin-top: 5px;">
+                        💡 After they open the link, they'll see the garden directly!
+                    </p>
+                </div>
+
+                <!-- Footer Watermark -->
+                <!-- Footer Watermark -->
+                <a href="https://instagram.com/main.arpit" target="_blank" class="watermark-footer">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" alt="IG" style="width: 18px; height: 18px; vertical-align: middle; margin-right: 8px;"> 
+                    main.arpit
+                </a>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: ROSE GARDEN -->
+        <div id="gardenScreen" class="screen">
+            <div class="header" style="margin-bottom: 20px; text-align: center;">
+                <h1 style="font-size: 2.2rem; color: #fff;"> Rose Garden</h1>
+                <p class="subtitle" style="font-size: 0.9rem; color: #ffc1e3;">Tap a floating rose to reveal its secret... 🌹</p>
+            </div>
+
+            <div class="garden-interactive-container">
+                <div class="rose-garden">
+                    <div class="rose" data-type="cute">🌹</div>
+                    <div class="rose" data-type="funny">🌹</div>
+                    <div class="rose" data-type="romantic">🌹</div>
+                    <div class="rose" data-type="emotional">🌹</div>
+                    <div class="rose" data-type="flirty">🌹</div>
+                    <div class="rose" data-type="intense">🌹</div>
+                </div>
+                
+                <div style="position: absolute; bottom: 20px; width: 100%; text-align: center; z-index: 10; pointer-events: none;">
+                    <p style="font-size: 0.75rem; opacity: 0.9; background: rgba(0,0,0,0.3); display: inline-block; padding: 5px 15px; border-radius: 20px; backdrop-filter: blur(5px);">
+                        💡 <em>Tip: Pick any rose, each has a unique charm!</em>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SCREEN 3: SUSPENSE LOADER -->
+        <div id="loaderScreen" class="screen">
+            <div class="glass-card">
+                <div class="loader-container">
+                    <img src="/roseday/assets/puppy_icon.png" class="loader-puppy" alt="Loading..." style="width: 120px; height: auto; margin-bottom: 20px;">
+                    <p class="loader-text" id="loaderText">
+                        Picking something special... 🌹
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SCREEN 4: MESSAGE REVEAL -->
+        <div id="messageScreen" class="screen">
+            <div class="glass-card">
+                <div class="message-card">
+                    <div class="message-icon" style="margin-top: -30px;">
+                        <img src="/roseday/assets/puppy_icon.png" alt="Puppy" style="width: 180px; height: auto; margin-bottom: 5px;">
+                    </div>
+                    <div id="partnerDisplay" style="font-size: 1.4rem; font-weight: 700; color: #ff1744; margin-bottom: 10px; font-family: 'Poppins', sans-serif;"></div>
+                    <div class="message-text" id="messageText">
+                        <!-- Message will be injected here -->
+                    </div>
+                    
+                    <!-- Music Visualizer -->
+                    <div id="visualizer" class="music-visualizer" style="display: none; flex-direction: column;">
+                        <div style="display: flex; align-items: center; gap: 3px;">
+                            <span class="visualizer-bar"></span>
+                            <span class="visualizer-bar"></span>
+                            <span class="visualizer-bar"></span>
+                        </div>
+                        <button id="manualPlay" onclick="document.getElementById('bgMusic').play(); this.style.display='none';" style="margin-top: 10px; font-size: 0.7rem; background: rgba(255,255,255,0.2); border: 1px solid white; color: white; border-radius: 20px; padding: 5px 15px; cursor: pointer;">
+                            🔈 Tap to Play Music
+                        </button>
+                    </div>
+                    
+                    <!-- Share Buttons - Compact Size -->
+                    <div style="margin-top: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.8rem;">
+                        <button onclick="app.generateStory()" class="btn" style="background: linear-gradient(135deg, #E1306C 0%, #F77737 50%, #FCAF45 100%); padding: 12px 25px; font-size: 0.9rem; width: auto; min-width: 220px;">
+                            💖 Share on Instagram Story
+                        </button>
+                        <button onclick="app.tryAgain()" class="btn btn-secondary" style="padding: 10px 20px; font-size: 0.85rem; width: auto; min-width: 200px;">
+                            🔄 Try Another Rose
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- html2canvas for Story Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- JavaScript -->
+    <script src="/roseday/js/app.js"></script>
+
+    <!-- HIDDEN STORY CARD FOR CAPTURE -->
+    <div id="storyCapture" style="position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; z-index: -1; overflow: hidden; width: 1px; height: 1px;">
+        <div class="story-card" style="width: 1080px; height: 1920px; background: url('https://res.cloudinary.com/dyhfatsxf/image/upload/v1769973413/story_bg.png') no-repeat center center; background-size: cover; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 280px 100px 100px 100px; color: white; text-align: center; position: relative;">
+            <div style="margin-bottom: 30px;">
+                <img src="/roseday/assets/puppy_icon.png" style="width: 480px; height: auto;">
+            </div>
+            <div id="storyPartner" style="font-size: 80px; font-weight: 800; color: #ffc1e3; margin-bottom: 30px; font-family: 'Poppins', sans-serif; text-shadow: 0 5px 15px rgba(0,0,0,0.3);">
+                <!-- Partner Name will be injected here -->
+            </div>
+            <div id="storyShayari" style="font-size: 56px; font-weight: 600; line-height: 1.4; margin-bottom: 40px; font-family: 'Poppins', sans-serif;">
+                <!-- Shayari will be injected here -->
+            </div>
+            <div id="storySender" style="font-size: 40px; color: #ffc1e3; font-family: 'Poppins', sans-serif;">
+                <!-- Sender will be injected here -->
+            </div>
+            
+            <!-- Decorations -->
+            <div style="position: absolute; top: 50px; right: 50px; font-size: 100px; opacity: 0.3;">🌸</div>
+            <div style="position: absolute; bottom: 150px; left: 50px; font-size: 100px; opacity: 0.3;">💖</div>
+            
+            <!-- Watermark -->
+            <div style="position: absolute; bottom: 80px; width: 100%; font-size: 24px; opacity: 0.6; font-family: 'Poppins', sans-serif;">
+                IG | @main.arpit
+            </div>
+        </div>
+    </div>
+</body>
+</html>
