@@ -1,0 +1,15 @@
+# Compiled C/C++ binaries
+*.exe
+*.out
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
